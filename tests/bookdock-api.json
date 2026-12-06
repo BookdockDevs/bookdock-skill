@@ -1,9 +1,10 @@
 {
-  "source": "BookdockDevs/bookdock@44bf791ab77d63df64ad628948648df8222aa8f9:packages/shared/src/access-tokens.ts",
+  "source": "BookdockDevs/bookdock@7cca4afab18f7149d53de9974cbdc32c1fb4c84d:packages/shared/src/access-tokens.ts",
   "endpoints": {
     "GET /api/v1/auth/me": null,
     "GET /api/v1/ext/libraries": "ext:libraries",
     "GET /api/v1/ext/books": "ext:books",
+    "GET /api/v1/ext/books/changes": "ext:books",
     "GET /api/v1/ext/books/:versionId": "ext:book",
     "GET /api/v1/ext/books/:versionId/file": "ext:file",
     "HEAD /api/v1/ext/books/:versionId/file": "ext:file",

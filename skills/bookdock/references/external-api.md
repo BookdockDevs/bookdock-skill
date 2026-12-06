@@ -23,6 +23,7 @@ Use the configured origin for authenticated calls. Redirects are disabled in the
 | `GET /api/v1/auth/me` | Any valid Bookdock access token | Account identity and a connection check |
 | `GET /api/v1/ext/libraries` | `ext:libraries` | Browsable libraries and taxonomy |
 | `GET /api/v1/ext/books` | `ext:books` | Paginated book editions |
+| `GET /api/v1/ext/books/changes` | `ext:books` | Cursor-based catalog sync for one library |
 | `GET /api/v1/ext/books/:versionId` | `ext:book` | One edition's metadata and thumbnail |
 | `GET /api/v1/ext/books/:versionId/file` | `ext:file` | Stored EPUB bytes |
 | `HEAD /api/v1/ext/books/:versionId/file` | `ext:file` | EPUB headers |
@@ -69,6 +70,22 @@ Set `BOOK_QUERY` to the search keyword, `LIBRARY_ID` to a library ID, and `VERSI
 | `page`, `pageSize` | One-based page (default 1). Page size is 1–100 (default 50). |
 
 Read `data.items`, `data.total`, `data.page`, `data.pageSize` and `data.hasMore`. Items include `bookVersionId`, `libraryId`, `libraryName`, `title`, `author`, `authors`, `versionName`, `sourceFormat`, `size`, `hasCover`, `categoryName`, optional `shelfName`, `tags`, `hidden`, `wordCount`, `createdAt` and `updatedAt`. Counts are for edition rows. Detail adds `description`, `bookmeta`, the original uploaded `fileName` when known, and `cover` (a thumbnail data URI or null). With an explicit `libraryId`, detail resolves that library's edition or returns an error. Without it, detail prefers an accessible private copy.
+
+## Sync a library catalog incrementally
+
+```sh
+bd --get --data-urlencode "libraryId=$LIBRARY_ID" --data-urlencode 'pageSize=50' \
+  "$api/books/changes"
+
+bd --get --data-urlencode "libraryId=$LIBRARY_ID" --data-urlencode "cursor=$SYNC_CURSOR" \
+  --data-urlencode 'pageSize=50' "$api/books/changes"
+```
+
+Use `GET /api/v1/ext/books/changes` (under `ext:books`) for stateful sync clients that maintain a local mirror of a single library and need deletion detection. Pass required `libraryId`, optional `cursor`, and optional `pageSize` (1–100, default 50).
+
+- Without `cursor`, the response returns `mode: "snapshot"`, `changes`, `cursor`, and `hasMore`. Pass the returned `cursor` on subsequent requests to page through the snapshot or fetch `mode: "delta"` updates.
+- Each entry in `changes` is either `{"type":"upsert","book":...}` or `{"type":"remove","libraryVersionLinkId":"...","bookVersionId":"..."}`. `book` extends the standard edition row with catalog sync fields such as `libraryBookId`, `libraryVersionLinkId`, `defaultVersionLinkId`, `revisionId`, `coverVersion`, `coverPaletteId`, `coverPaletteKey`, `categoryPath`, `shelfId`, `pinnedAt`, `kind`, `series`, `seriesIndex`, plus `readStatus`/`progress`/`lastReadAt` (private library) or `collected`/`ownsSource` (shared library).
+- If the cursor has expired (24-hour TTL) or been evicted, the response returns `{"data":{"mode":"reset"}}`; restart sync without `cursor`. Guest sessions are rejected (`401`), and libraries exceeding server sync limits (50,000 rows or 24 MB snapshot size) return a validation error.
 
 ## Download an authenticated file
 

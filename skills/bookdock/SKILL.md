@@ -3,7 +3,7 @@ name: bookdock
 description: Use the configured Bookdock (书坞) instance to find, upload, download, share, or organize books and look up reading statistics, history, and notes.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Bookdock

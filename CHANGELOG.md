@@ -4,6 +4,12 @@ All notable changes to the Bookdock Agent Skill are documented here.
 
 ## [Unreleased]
 
+## [0.2.1]
+
+### Added
+
+- Document `GET /api/v1/ext/books/changes` (cursor-based library catalog sync under `ext:books`) in the external API reference and endpoint snapshot.
+
 ## [0.2.0]
 
 ### Added
