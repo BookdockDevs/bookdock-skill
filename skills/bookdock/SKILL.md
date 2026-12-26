@@ -3,7 +3,7 @@ name: bookdock
 description: Use the configured Bookdock (书坞) instance to find, upload, download, share, or organize books and look up reading statistics, history, and notes.
 license: MIT
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Bookdock
@@ -13,7 +13,7 @@ Read [the external API reference](references/external-api.md) for the selected o
 ## Find the target
 
 - List accessible libraries before resolving a user-provided library name. Use the selected `libraryId` for searches within that library. If the user provides a valid version ID and the context already identifies the right book, use it directly.
-- Use a short keyword for general search. Use the author, category, tag, or private shelf filters when the user asks for an exact filter. Request global sorting when the ordering should span multiple libraries.
+- Use a short `q` for title, author, or series searches. On Bookdock Server v0.8.19 or later, pass `searchScope=full` when the keyword may appear in a description, publisher, ISBN, subject, category, or tag. Use the author, category, tag, or private shelf filters when the user asks for an exact filter. Request global sorting when the ordering should span multiple libraries.
 - A result identifies an edition with `bookVersionId`. Keep its `libraryId` when the source matters. Show title, author, library and edition when several rows could be the intended target, then ask the user to choose before acting. The same version can appear in more than one library.
 - For details, pass the selected `libraryId` with the version ID. Verify the returned library when the user chose a specific copy. Use the thumbnail for display if needed and keep base64 data out of the conversation.
 

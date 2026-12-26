@@ -4,6 +4,12 @@ All notable changes to the Bookdock Agent Skill are documented here.
 
 ## [Unreleased]
 
+## [0.2.2]
+
+### Changed
+
+- Document the default catalog search fields and when to use `searchScope=full` on Bookdock Server v0.8.19 or later.
+
 ## [0.2.1]
 
 ### Added

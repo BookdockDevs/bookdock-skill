@@ -57,7 +57,8 @@ Set `BOOK_QUERY` to the search keyword, `LIBRARY_ID` to a library ID, and `VERSI
 
 | Parameter | Values and behavior |
 | --- | --- |
-| `q` | One keyword or phrase, 1–200 characters after trimming. Matches title, author and other metadata. Omit it for browsing. |
+| `q` | One keyword or phrase, 1–200 characters after trimming. The fields it matches depend on `searchScope`. Omit it for browsing. |
+| `searchScope` | Bookdock Server v0.8.19 or later. `basic` (default) matches title, authors, and series. `full` also matches descriptions, publisher, ISBN, subjects, category path segments, and tags. |
 | `libraryId` | Scope to one browsable library. Omit it to search all browsable libraries. An inaccessible ID can produce an empty page. |
 | `format` | `epub` or `txt`, the source format. |
 | `author` | Exact author name, including matches in the edition's author list. |
@@ -68,6 +69,15 @@ Set `BOOK_QUERY` to the search keyword, `LIBRARY_ID` to a library ID, and `VERSI
 | `sortScope` | `library` (default) groups by library and preserves pin priority. `global` sorts all matching editions together without pin priority. |
 | `updatedSince` | Nonnegative Unix timestamp in milliseconds. Filters by work or content-revision updates. |
 | `page`, `pageSize` | One-based page (default 1). Page size is 1–100 (default 50). |
+
+For a keyword that may appear in the expanded field set, pass `searchScope=full` with `q`.
+
+```sh
+bd --get --data-urlencode "q=$BOOK_QUERY" --data-urlencode 'searchScope=full' \
+  --data-urlencode "libraryId=$LIBRARY_ID" "$api/books"
+```
+
+On older servers, omit `searchScope` and use the available keyword search and exact filters.
 
 Read `data.items`, `data.total`, `data.page`, `data.pageSize` and `data.hasMore`. Items include `bookVersionId`, `libraryId`, `libraryName`, `title`, `author`, `authors`, `versionName`, `sourceFormat`, `size`, `hasCover`, `categoryName`, optional `shelfName`, `tags`, `hidden`, `wordCount`, `createdAt` and `updatedAt`. Counts are for edition rows. Detail adds `description`, `bookmeta`, the original uploaded `fileName` when known, and `cover` (a thumbnail data URI or null). With an explicit `libraryId`, detail resolves that library's edition or returns an error. Without it, detail prefers an accessible private copy.
 
